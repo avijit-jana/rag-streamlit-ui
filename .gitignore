@@ -1,2 +1,5 @@
-myenv/
 Other/
+__pycache__/
+data/
+vnv/
+.env
