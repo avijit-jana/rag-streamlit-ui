@@ -1,0 +1,7 @@
+streamlit
+python-dotenv
+google-genai
+pypdf
+pymongo
+pinecone
+langchain-text-splitters
