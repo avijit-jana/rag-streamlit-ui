@@ -12,8 +12,9 @@ from pinecone import Pinecone, ServerlessSpec
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from google.genai.errors import ClientError
 
-load_dotenv()
+load_dotenv()   # Load environment variables from your .env file
 
+# Environment Variables
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
 INDEX_NAME = os.getenv("PINECONE_INDEX_NAME") or "default-index"
@@ -21,6 +22,7 @@ MONGO_URI = os.getenv("MONGODB_URI")
 EMBED_MODEL = "text-embedding-004"
 GEN_MODEL = "gemini-2.5-flash-lite"
 
+# Initialize Pinecone
 pc = Pinecone(api_key=PINECONE_API_KEY)
 if INDEX_NAME not in pc.list_indexes().names():
     pc.create_index(
@@ -31,15 +33,19 @@ if INDEX_NAME not in pc.list_indexes().names():
     )
 index = pc.Index(INDEX_NAME)
 
+# Initialize MongoDB
 mongo_client = MongoClient(MONGO_URI)
 db = mongo_client["rag_streamlit_app"]
 chat_collection = db["chat_history"]
 
+# Backend Class
 class RAGBackend:
+    # Initialization
     def __init__(self):
         self.client = genai.Client(api_key=GOOGLE_API_KEY)
         self.splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=100)
 
+    # Retry Logic for API Calls
     def _call_with_retry(self, func, *args, **kwargs):
         for i in range(5):
             try:
@@ -50,6 +56,7 @@ class RAGBackend:
                     continue
                 raise e
 
+    # User Verification
     def verify_user(self, user_id=None):
         user_collection = db["users"]
         if user_id:
@@ -63,6 +70,7 @@ class RAGBackend:
         user_collection.insert_one({"_id": new_id, "creation_date": datetime.now(timezone.utc), "last_login": datetime.now(timezone.utc)})
         return new_id, "Created"
 
+    # Data Ingestion
     def ingest_data(self, uploaded_files):
         documents = []
         for f in uploaded_files:
@@ -94,6 +102,7 @@ class RAGBackend:
             index.upsert(vectors=vectors[i: i + 100])
         return len(vectors)
 
+    # Get Answer
     def get_answer(self, query, user_id):
         embed_res = self._call_with_retry(
             self.client.models.embed_content,
