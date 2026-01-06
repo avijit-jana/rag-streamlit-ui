@@ -1,9 +1,10 @@
 import streamlit as st
-from backend2 import RAGBackend
+from backend import RAGBackend
 
 # Use "centered" layout so the main content is centered on the page
-st.set_page_config(page_title="Nexus RAG", layout="centered")
+st.set_page_config(page_title="RAG Streamlit App", layout="centered")
 
+# Initialize session state variables
 if "backend" not in st.session_state:
     st.session_state.backend = RAGBackend()
 if "user_id" not in st.session_state:
@@ -11,9 +12,10 @@ if "user_id" not in st.session_state:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+# Authentication function
 def login():
     # all main content appears centered when using layout="centered"
-    st.title("Nexus System Access")
+    st.title("RAG Streamlit App")
     mode = st.radio("Select Auth Mode", ["Existing Identity", "Create New Identity"])
     
     if mode == "Existing Identity":
@@ -34,6 +36,7 @@ def login():
             st.session_state.user_id = res_id
             st.rerun()
 
+# Main application function
 def main():
     with st.sidebar:
         st.title("🗂️ Control Panel")
@@ -62,7 +65,9 @@ def main():
                 st.markdown(ans)
                 st.session_state.messages.append({"role": "assistant", "content": ans})
 
-if not st.session_state.user_id:
-    login()
-else:
-    main()
+# Run the application
+if __name__ == "__main__":
+    if not st.session_state.user_id:
+        login()
+    else:
+        main()
