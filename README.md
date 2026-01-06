@@ -84,7 +84,8 @@ PY
 
 **Installation**
 
-```powershell	pip install -r requirements.txt
+```powershell	
+pip install -r requirements.txt
 ```
 
 <div align="center">
