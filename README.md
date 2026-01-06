@@ -1,194 +1,91 @@
-<h1 align="center"> 🚀 FastAPI Student CRUD API </h1>
 
-A fully-fledged **CRUD (Create, Read, Update, Delete)** backend built with **FastAPI** and **SQLite**, designed to demonstrate clean API architecture, proper schema validation, and production-ready patterns using **SQLModel**.
+# RAG Streamlit UI
 
-This project is ideal for:
+- **Project**: A lightweight Retrieval-Augmented Generation (RAG) demo using document chunking, embedding storage in Pinecone, optional MongoDB logging, and a Streamlit chat UI.
+- **Purpose**: Ingest local PDF/TXT documents into a Pinecone index, then ask questions in the Streamlit app. The backend retrieves the most relevant chunk(s) and — if a Google GenAI generative client is available — generates an answer; otherwise it returns the exact chunk(s) used.
 
-* Learning FastAPI fundamentals the *right* way
-* Interview-ready backend demos
-* A solid starter template for real-world APIs
+**Quick Start**
 
----
+- **Clone / open**: Project root contains [`app.py`](https://github.com/avijit-jana/rag-streamlit-ui/blob/main/app.py), [`backend.py`](https://github.com/avijit-jana/rag-streamlit-ui/blob/main/backend.py), and [`requirements.txt`](https://github.com/avijit-jana/rag-streamlit-ui/blob/main/requirements.txt).
+- **Create/activate a virtual environment**: Use your preferred method. Example (PowerShell):
 
-## ✨ Features
-
-* ⚡ FastAPI with automatic Swagger & ReDoc
-* 🗄 SQLite database (zero setup, file-based)
-* 🧠 SQLModel (Pydantic + SQLAlchemy hybrid)
-* 🔁 Full CRUD support
-* 📄 Proper request & response schemas
-* 🧩 Modular, scalable project structure
-* 🔍 Pagination support
-* 🛡 Input validation & error handling
-
----
-
-## 📂 Project Structure
-
-```
-app/
-├── main.py              # FastAPI app entry point
-├── database.py          # DB engine & session management
-├── models.py            # SQLModel database models
-├── schemas.py           # Pydantic request/response schemas
-└── routers/
-    └── students.py      # Student CRUD endpoints
-
-requirements.txt
-README.md
-```
-
----
-
-## 🧱 Tech Stack
-
-* **FastAPI** – High-performance Python web framework
-* **SQLModel** – ORM + data validation
-* **SQLite** – Lightweight embedded database
-* **Uvicorn** – ASGI server
-
----
-
-## ⚙️ Setup & Installation
-
-### 1️⃣ Clone the repository
-
-```bash
-git clone <your-repo-url>
-cd <repo-name>
-```
-
-### 2️⃣ Create and activate a virtual environment
-
-```bash
+```powershell
 python -m venv .venv
-source .venv/bin/activate        # macOS/Linux
-.venv\Scripts\activate           # Windows
-```
-
-### 3️⃣ Install dependencies
-
-```bash
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
----
+**Environment Variables**
 
-## ▶️ Running the Application
+- **Required**:
+	- `PINECONE_API_KEY` : API key for Pinecone (vector DB).
+	- `GOOGLE_API_KEY` : API key for Google GenAI (used for embeddings/generation) — optional if you plan to use another embedding method, but required for Google's GenAI flows.
 
-```bash
-uvicorn app.main:app --reload
+- **Optional but recommended**:
+	- `PINECONE_INDEX_NAME` : Name of the Pinecone index. Defaults to `default-index` if not set.
+	- `MONGODB_URI` : MongoDB connection string used for chat logging. If omitted, logging is skipped.
+
+Set these in a `.env` file at the project root or export them in your environment. For example: [.env.example](https://gitlab.siamcomputing.com/siamcomputing-training/cet/machine-learning/ml-interns/2025/avijit/practice-code/rag-streamlit-ui/-/blob/9eea3a0beb9895a770e96725c936f131222d0ea6/.env.example) file.
+
+**Ingest Documents (indexing)**
+
+- **Via Streamlit UI** (recommended):
+  - Run the app with `streamlit run app.py`
+  - Log in and use the "Sync Knowledge" file uploader in the Control Panel
+  - Select `.pdf` and/or `.txt` files and click "Ingest Knowledge"
+  - The ingestion reads files, splits into chunks, embeds each chunk, and upserts to Pinecone
+
+- The ingestion stores metadata for each vector: `text` (chunk) and `source` (filename). This lets the app display the exact chunk used for retrieval.
+
+**Run the Streamlit App**
+
+```powershell
+streamlit run app.py
 ```
 
-The API will be available at:
+- UI notes:
+	- Choose **New User** to create and receive a user id (save it).
+	- Choose **Previous User** to paste a saved user id.
+	- Ask a question in the chat input. The backend will retrieve top chunk(s) from Pinecone and either return a generated answer (if Google GenAI generation client is available) or the exact chunks found.
 
-* **API Base URL:** `http://127.0.0.1:8000`
-* **Swagger UI:** `http://127.0.0.1:8000/docs`
-* **ReDoc:** `http://127.0.0.1:8000/redoc`
+**Architecture / Files of Interest**
 
-The SQLite database file (`student_DB.db`) is created automatically on startup.
+- `backend.py`: Core backend logic. Contains:
+	- `_read_files()` : read `.pdf` and `.txt` files from `data/`.
+	- `ingest_data()` : split into chunks, embed, and index to Pinecone with metadata.
+	- `get_answer(query, user_id)` : embed query, query Pinecone, return the top chunk(s) and optionally a generated answer.
+- `app.py`: Streamlit front-end that calls the backend and displays chat history.
 
----
+**Troubleshooting & Tips**
 
-## 📌 API Endpoints
+- If embeddings fail with an error about GenAI methods: verify you have a compatible Google GenAI SDK installed and `GOOGLE_API_KEY` is set. The backend includes a wrapper to handle common SDK shapes, but your installed version must expose embedding methods.
+- If Pinecone index creation fails: confirm `PINECONE_API_KEY` is valid and that you have network access to Pinecone. You can also create the index manually in the Pinecone console and set `PINECONE_INDEX_NAME` accordingly.
+- If you do not want to use Google GenAI for embeddings, modify `backend.py` to call a different embedding provider (OpenAI, Cohere, etc.) and ensure the returned embeddings are lists of floats and stored in Pinecone the same way.
+- If Mongo logging fails (missing `MONGODB_URI`): the app continues to run but chat logs won’t be stored.
 
-### Create a student
+**Testing retrieval**
 
-`POST /students/`
+- After ingesting, test retrieval directly from Python to inspect matches:
 
-```json
-{
-  "name": "Alice",
-  "age": 22,
-  "course": "Computer Science"
-}
+```powershell
+python - <<'PY'
+from backend import RAGBackend
+b = RAGBackend()
+print('Querying...')
+print(b.get_answer('search phrase about your documents', user_id=None))
+PY
 ```
 
----
+**Further improvements**
 
-### List students (with pagination)
+- Show the `source` metadata in the Streamlit UI aside from the assistant text (so users can click/view the original document).
+- Add unit tests for ingestion and retrieval flows.
+- Add pagination and chunk preview in the UI.
 
-`GET /students/?skip=0&limit=10`
+**Installation**
 
----
-
-### Get a student by ID
-
-`GET /students/{id}`
-
----
-
-### Replace a student (full update)
-
-`PUT /students/{id}`
-
-```json
-{
-  "name": "Alice",
-  "age": 23,
-  "course": "Data Science"
-}
+```powershell	pip install -r requirements.txt
 ```
-
----
-
-### Update a student (partial update)
-
-`PATCH /students/{id}`
-
-```json
-{
-  "course": "AI & ML"
-}
-```
-
----
-
-### Delete a student
-
-`DELETE /students/{id}`
-
----
-
-## 🧠 Design Philosophy
-
-* **Clear separation of concerns**
-* **Explicit schemas** for safety and clarity
-* **Dependency injection** for DB sessions
-* **RESTful conventions** and proper HTTP status codes
-* Designed to scale cleanly into:
-
-  * Authentication
-  * Role-based access
-  * Async DB backends
-  * Microservices
-
----
-
-## 🔮 Possible Enhancements
-
-* 🔐 JWT authentication
-* 🧪 Unit & integration tests (pytest)
-* 🐳 Docker & Docker Compose
-* 📊 Admin dashboard / frontend
-* 🗃 Migration support (Alembic)
-
----
-
-## 📝 License
-
-This project is open-source and free to use for learning, demos, and production experiments.
-
----
-
-## ⭐ Final Note
-
-This repo is intentionally **simple, clean, and extensible**.
-No magic. No hidden complexity. Just solid backend engineering.
-
-If you build on top of this, you’re building on a strong foundation.
-
-Happy shipping 🚢
 
 <div align="center">
 
