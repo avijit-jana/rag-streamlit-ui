@@ -2,10 +2,10 @@
 
 # RAG Streamlit UI
 
-![GitHub repo size](https://img.shields.io/github/repo-size/Avijit-Jana/cnn-architectures-benchmark?style=plastic)
-![GitHub language count](https://img.shields.io/github/languages/count/Avijit-Jana/cnn-architectures-benchmark?style=plastic)
-![GitHub top language](https://img.shields.io/github/languages/top/Avijit-Jana/cnn-architectures-benchmark?style=plastic)
-![GitHub last commit](https://img.shields.io/github/last-commit/Avijit-Jana/cnn-architectures-benchmark?color=red\&style=plastic)
+![GitHub repo size](https://img.shields.io/github/repo-size/Avijit-Jana/rag-streamlit-ui?style=plastic)
+![GitHub language count](https://img.shields.io/github/languages/count/Avijit-Jana/rag-streamlit-ui?style=plastic)
+![GitHub top language](https://img.shields.io/github/languages/top/Avijit-Jana/rag-streamlit-ui?style=plastic)
+![GitHub last commit](https://img.shields.io/github/last-commit/Avijit-Jana/rag-streamlit-ui?color=red\&style=plastic)
 
 </div>
 
