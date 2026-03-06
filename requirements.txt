@@ -1,7 +1,11 @@
-streamlit
+fastapi
+uvicorn
 python-dotenv
+pydantic
+PyYAML
 google-genai
 pypdf
 pymongo
 pinecone
 langchain-text-splitters
+streamlit
